@@ -1,9 +1,14 @@
+import json
+import os
+import time
+import random
 from kafka import KafkaProducer
-import json, time, random
+
+broker = os.getenv("KAFKA_BROKER", "redpanda:9092")
 
 producer = KafkaProducer(
-    bootstrap_servers='localhost:9092',
-    value_serializer=lambda v: json.dumps(v).encode('utf-8')
+    bootstrap_servers=broker,
+    value_serializer=lambda v: json.dumps(v).encode("utf-8")
 )
 
 while True:
@@ -12,8 +17,6 @@ while True:
         "speed": random.randint(20, 80),
         "congestion": random.random()
     }
-
     producer.send("traffic-topic", event)
     print("Sent:", event)
-
     time.sleep(1)
