@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: procesor
+  namespace: traffic
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: procesor
+  template:
+    metadata:
+      labels:
+        app: procesor
+    spec:
+      containers:
+        - name: procesor
+          image: procesor:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BROKER
+              value: redpanda:9092
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_DB
+              value: traffic
+            - name: POSTGRES_USER
+              value: user
+            - name: POSTGRES_PASSWORD
+              value: pass
