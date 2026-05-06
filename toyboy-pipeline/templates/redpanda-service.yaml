@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.redpanda.serviceName }}
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: {{ .Values.redpanda.name }}
+  ports:
+    - port: {{ .Values.redpanda.port }}
+      targetPort: {{ .Values.redpanda.port }}

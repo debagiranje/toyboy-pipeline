@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.procesor.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.procesor.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.procesor.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.procesor.name }}
+    spec:
+      containers:
+        - name: procesor
+          image: {{ .Values.procesor.image }}
+          imagePullPolicy: {{ .Values.procesor.imagePullPolicy }}
+          env:
+            - name: KAFKA_BROKER
+              value: {{ .Values.kafka.broker }}
+            - name: POSTGRES_HOST
+              value: {{ .Values.postgres.host }}
+            - name: POSTGRES_DB
+              value: {{ .Values.postgres.db }}
+            - name: POSTGRES_USER
+              value: {{ .Values.postgres.user }}
+            - name: POSTGRES_PASSWORD
+              value: {{ .Values.postgres.password }}
+          ports:
+            - containerPort: 8001
+              name: metrics

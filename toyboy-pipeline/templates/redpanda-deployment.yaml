@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.redpanda.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.redpanda.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.redpanda.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.redpanda.name }}
+    spec:
+      containers:
+        - name: redpanda
+          image: {{ .Values.redpanda.image }}
+          args:
+            - redpanda
+            - start
+            - --overprovisioned
+            - --smp
+            - "{{ .Values.redpanda.smp }}"
+            - --memory
+            - {{ .Values.redpanda.memory }}
+            - --reserve-memory
+            - {{ .Values.redpanda.reserveMemory }}
+            - --node-id
+            - "0"
+            - --check=false
+            - --kafka-addr
+            - PLAINTEXT://0.0.0.0:{{ .Values.redpanda.port }}
+            - --advertise-kafka-addr
+            - PLAINTEXT://{{ .Values.redpanda.serviceName }}:{{ .Values.redpanda.port }}
+          ports:
+            - containerPort: {{ .Values.redpanda.port }}

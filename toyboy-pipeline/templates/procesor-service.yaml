@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: procesor
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.procesor.name }}
+spec:
+  selector:
+    app: {{ .Values.procesor.name }}
+  ports:
+    - name: metrics
+      port: 8001
+      targetPort: 8001

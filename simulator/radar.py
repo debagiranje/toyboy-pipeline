@@ -11,6 +11,8 @@ producer = KafkaProducer(
     value_serializer=lambda v: json.dumps(v).encode("utf-8")
 )
 
+print("BRATE EVO samo sto nisaSAM U LOOPu")
+
 while True:
     event = {
         "vehicle_id": random.randint(1, 1000),
@@ -18,5 +20,5 @@ while True:
         "congestion": random.random()
     }
     producer.send("traffic-topic", event)
-    print("Sent:", event)
+    print("Sent2:", event)
     time.sleep(1)

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.simulator.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.simulator.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.simulator.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.simulator.name }}
+    spec:
+      containers:
+        - name: simulator
+          image: {{ .Values.simulator.image }}
+          imagePullPolicy: {{ .Values.simulator.imagePullPolicy }}
+          env:
+            - name: KAFKA_BROKER
+              value: {{ .Values.kafka.broker }}
+            - name: POSTGRES_HOST
+              value: {{ .Values.postgres.host }}
+            - name: POSTGRES_DB
+              value: {{ .Values.postgres.db }}
+            - name: POSTGRES_USER
+              value: {{ .Values.postgres.user }}
+            - name: POSTGRES_PASSWORD
+              value: {{ .Values.postgres.password }}

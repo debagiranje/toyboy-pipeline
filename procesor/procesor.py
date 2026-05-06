@@ -3,7 +3,35 @@ import os
 from kafka import KafkaConsumer
 import psycopg2
 import time
+from prometheus_client import start_http_server, Counter, Histogram
+from threading import Thread
 
+
+events_processed = Counter(
+    "events_processed_total",
+    "Total processed events"
+)
+
+db_inserts = Counter(
+    "db_inserts_total",
+    "Total successful DB inserts"
+)
+
+processing_errors = Counter(
+    "processing_errors_total",
+    "Total processing errors"
+)
+
+processing_latency = Histogram(
+    "processing_latency_seconds",
+    "Time spent processing one event"
+)
+
+def start_metrics():
+    start_http_server(8001, addr="0.0.0.0")
+    print("Metrics started")
+
+Thread(target=start_metrics, daemon=True).start()
 
 broker = os.getenv("KAFKA_BROKER", "redpanda:9092")
 db_host = os.getenv("POSTGRES_HOST", "postgres")
@@ -43,16 +71,32 @@ cur = conn.cursor()
 count = 0
 total_speed = 0
 
+
 for message in consumer:
-    event = message.value
-    count += 1
-    total_speed += event["speed"]
-    avg_speed = total_speed / count
+    start_time = time.time()
 
-    cur.execute(
-        "INSERT INTO metrics (avg_speed, congestion) VALUES (%s, %s)",
-        (avg_speed, event["congestion"])
-    )
-    conn.commit()
+    try:
+        event = message.value
+        count += 1
+        total_speed += event["speed"]
+        avg_speed = total_speed / count
 
-    print("Saved metric:", avg_speed)
+        cur.execute(
+            "INSERT INTO metrics (avg_speed, congestion) VALUES (%s, %s)",
+            (avg_speed, event["congestion"])
+        )
+        conn.commit()
+
+        db_inserts.inc()
+        events_processed.inc()
+
+        print("blabla")
+
+    except Exception as e:
+        processing_errors.inc()
+        print("Error:", e)
+
+    finally:
+        duration = time.time() - start_time
+        processing_latency.observe(duration)
+
